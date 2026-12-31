@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="nl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Aflaaddiepgang Rijn en Waal</title>
+<meta name="claude:search" content="Rekenpagina voor de binnenvaart: maximale aflaaddiepgang op Rijn en Waal. Je kiest vertrekpunt, bestemming en vertrektijd; de pagina berekent wanneer het schip welke pegel passeert en welke waterstand daar dan wordt verwacht. Toont een bodemprofiel van de reis, de maatgevende pegel en een tabel per pegel.">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0c1a22);--ink:light-dark(#0f2430,#e6f1f5);--dim:light-dark(#4a5f6b,#9db4bf);--water:light-dark(#8fd3ec,#12506a);--land:light-dark(#f4d585,#6b5521);--mark:light-dark(#a80f72,#ff7cc6);--line:light-dark(#c9d6dc,#29414d);--field:light-dark(#fff,#132731);--warn:light-dark(#fbe0ef,#43162f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Avenir Next",Avenir,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+.w{max-width:820px;margin:0 auto;padding:0 16px}
+h1{font-size:22px;line-height:1.15;margin:0;font-weight:700}h2{font-size:22px;line-height:1.15;margin:32px 0 4px}
+p{margin:6px 0;max-width:68ch}.dim{color:var(--dim);font-size:14px}
+input,select,button{font:inherit;color:var(--ink);background:var(--field);border:1px solid var(--dim);border-radius:4px;min-height:44px;padding:8px 10px;width:100%}
+button{cursor:pointer}:focus-visible{outline:3px solid var(--mark);outline-offset:1px}
+label{display:block;font-size:14px;color:var(--dim)}label>input,label>select{margin-top:2px;font-size:16px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header .w{display:flex;justify-content:space-between;gap:12px;align-items:center;padding-top:14px;padding-bottom:10px}header button{width:auto;flex:none}
+#melding{background:var(--warn)}#melding p{padding:10px 16px;margin:0 auto;max-width:820px}
+form{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding-bottom:14px}@media(min-width:680px){form{grid-template-columns:1fr 1fr 1.2fr}}
+.vol{grid-column:1/-1}@media(min-width:680px){.vol{grid-column:auto}}
+</style>
+<header><div class="w"><h1>Aflaaddiepgang Rijn en Waal</h1><button id="ververs" type="button">Vernieuwen</button></div></header>
+<div id="melding" role="status" hidden><p class="w" id="meldtekst"></p></div>
+<div class="w"><form id="f">
+<label>Van<select id="van"></select></label><label>Naar<select id="naar"></select></label>
+<label class="vol">Vertrek (geladen)<input type="datetime-local" id="vertrek"></label>
+</form></div>
+<style>
+#uit{background:var(--water)}#uit .w{padding-top:16px;padding-bottom:4px}
+#groot{font-size:clamp(60px,20vw,104px);line-height:.95;font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums}#groot small{font-size:.35em;letter-spacing:0;font-weight:600}
+#uit p{font-size:17px}#uit .kl{font-size:15px}
+.keus{display:flex;margin:10px 0 0;border:1px solid var(--ink);border-radius:4px;overflow:hidden}.keus label{flex:1;color:var(--ink);text-align:center}.keus input{position:absolute;opacity:0;width:1px;min-height:1px}.keus span{display:block;padding:10px 6px;cursor:pointer;font-size:15px}.keus :checked+span{background:var(--ink);color:var(--water);font-weight:700}.keus :focus-visible+span{outline:3px solid var(--mark);outline-offset:-4px}
+#prof{display:block;width:100%;height:230px}#prof text{font-size:13px;fill:var(--ink)}
+</style>
+<section id="uit" aria-live="polite"><div class="w">
+<div class="keus" role="radiogroup" aria-label="Rekenwijze"><label><input type="radio" name="m" id="m10" value="p10" checked><span>Voorzichtig</span></label><label><input type="radio" name="m" id="m50" value="p50"><span>Verwacht</span></label></div>
+<p style="margin-top:14px">Afladen tot maximaal</p><div id="groot">–</div><p id="waarom"></p><p class="kl" id="ander"></p>
+</div><svg id="prof" role="img" aria-label="Bodemprofiel van de reis"></svg></section>
+<style>
+.r{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 12px;padding:10px 0;border-bottom:1px solid var(--line)}.r b{font-size:17px}.r .d{font-size:20px;font-weight:700;text-align:right;font-variant-numeric:tabular-nums}
+.r .dim{font-variant-numeric:tabular-nums}.r .u{text-align:right;font-size:14px}.r.krap{background:var(--warn);margin:0 -16px;padding:10px 16px}.fout{color:var(--mark);font-weight:700}
+.later{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;text-align:center;margin-top:10px}.later div{background:var(--land);padding:8px 2px;font-size:13px}.later b{display:block;font-size:20px;font-variant-numeric:tabular-nums}
+.g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:10px 0}@media(min-width:680px){.g{grid-template-columns:repeat(4,minmax(0,1fr))}}
+details{border-bottom:1px solid var(--line)}summary{padding:14px 0;font-weight:700;cursor:pointer;font-size:17px}details>div{padding-bottom:16px}li{margin:4px 0}ul{padding-left:20px}
+footer{padding:20px 0 40px}
+</style>
+<main class="w">
+<h2>Later vertrekken</h2><p class="dim">Maximale aflaaddiepgang in cm als je later wegvaart. Met * valt een deel van de reis voorbij het einde van de voorspelling.</p><div class="later" id="later"></div>
+<h2>Per pegel</h2><p class="dim" id="reis"></p>
+<label style="max-width:260px">Eigen diepgang controleren (cm)<input id="eigen" type="number" inputmode="numeric" min="50" max="500" placeholder="bijv. 225"></label>
+<div id="rijen"></div>
+<h2>Instellingen</h2>
+<details><summary>Vaarsnelheid en kielspeling</summary><div>
+<div class="g"><label>Snelheidsprofiel<select id="profiel"><option value="1">Alleen, geladen</option><option value="2">Met 1 grote bak</option></select></label><label>Correctie (km/u)<input id="corr" type="number" step="0.1" value="-1"></label><label>Afvaart, gemiddeld (km/u)<input id="afv" type="number" step="0.5" min="3" value="18"></label><label>Kielspeling (cm)<input id="kiel" type="number" min="0" value="10"></label></div>
+<p class="dim">Bergvaart komt uit gemeten snelheden, met correctie −1. Voor afvaart zijn daar geen metingen van: 18 km/u is een aanname, pas die zelf aan.</p></div></details>
+<details><summary>Fehltiefen <span id="ftot"></span></summary><div><p class="dim">In cm, tijdelijke ondiepten volgens ELWIS of de vaarwegberichten. Worden alleen op dit toestel bewaard. Controleer ze voor elke reis.</p><div class="g" id="fehl"></div></div></details>
+<details><summary>Lek (zelf invullen)</summary><div><div class="g"><label>Hagestein beneden (cm NAP)<input id="hag" type="number" inputmode="numeric"></label><label>Culemborg brug (cm)<input id="cul" type="number" inputmode="numeric"></label></div><p id="lek"></p><p class="dim">Beneden Hagestein: stand + 320 cm. Respecteer de droogte bij Klaphek (rechteroever beneden Vianen), vaar het diepere water en houd rekening met eb en vloed. Boven Hagestein: Culemborg + 20 cm.</p></div></details>
+<details><summary>Zo wordt er gerekend</summary><div><ul>
+<li>Diepgang = streefdiepte + pegelstand − OLR 2022 − Fehltiefe − kielspeling. </li>
+<li>De pegelstand is de laagste verwachte stand in de uren dat je in dat riviervak vaart. De grenzen van de vakken zijn een aanname.</li>
+<li>Voorzichtig gebruikt de ondergrens van de voorspelling: de kans dat het water lager uitvalt is ongeveer 10%. Verwacht gebruikt het midden.</li>
+<li>Wijkt de gemeten stand nu af van de voorspelling, dan telt dat verschil mee en dooft het in ongeveer een dag uit. Voorzichtig telt alleen tegenvallers.</li>
+<li>Bij Lobith, Pannerdense Kop en Nijmegen volgt de verwachting uit Emmerich, met de verhouding van de laatste 30 dagen (december 2026). Tiel wordt geschat tussen Nijmegen en Zaltbommel.</li>
+<li>Voor havens gelden vuistregels (pegel plus of min een vast getal), op het moment van vertrek of aankomst.</li>
+<li>Rheinfelden en het vak boven Iffezheim zitten er niet in. Beneden Tiel wordt niet gecontroleerd vanwege het getij.</li></ul>
+<p class="dim">Standen: PEGELONLINE (WSV). Voorspelling: Hochwasservorhersagezentrale Rheinland-Pfalz.</p></div></details>
+<footer class="dim">Hulpmiddel, geen garantie. De schipper blijft verantwoordelijk: controleer ELWIS, de vaarwegberichten en de instructies van de terminal.</footer>
+</main>
+<script>
+/* ===== REKENKERN ===== */
+const U=36e5;
+// [naam, km, km/u alleen geladen, km/u met 1 grote bak]; snelheid geldt voor het stuk vanaf de vorige positie
+const POS=[["Volkerak monding",998.4],["Moerdijk brug",983.4,17.65,18.085],["Gorinchem brug",957,16.2,14.631],["Zaltbommel brug",933.5,14.6,13.067],["Tiel",913,12.983,11.7],["Druten",902,13.689,11.585],["Weurt (Nijmegen)",887,12.39,11.859],["Millingen",867,12.933,11.99],["Emmerich brug",853.3,11.938,11.643],["Rees brug",838.6,12.4,10.723],["Xanten",823,11.85,10.735],["Wesel brug",813.9,11.413,9.882],["Baerl spoorbrug",785.02,10.961,9.779],["Homberg brug",780.7,11.239,9.207],["Krefeld brug",764,10.591,9.135],["Düsseldorf",746.7,10.328,10.201],["Flehe brug",732.5,10.303,10.265],["Reisholz",723.5,10.755,9.548],["Worringen",709.5,10.631,9.456],["Keulen Niehl",699,11,9.821],["Keulen Bastei",689,10.84,9.928],["Godorf",672,10.505,9.233],["Bonn",654,10.633,9.715],["Mehlem",643,10.967,10.462],["Remagen",634,11.493,10.084],["Andernach",614,10.953,9.997],["Koblenz",592.15,10.3,10.312],["Bad Salzig",566,11.467,9.425],["St. Goar",556,11.7,9.767],["Kaub",546,10.393,9.169],["Bingen",530,10.393,7.754],["Mainz-Kastel brug",498.47,12.517,10.703],["Gernsheim",461.5,12.033,11.65],["Worms",445.45,11.6,9.841],["Frankenthal",432.6,11.9,10.626],["Mannheim",424.76,12.6,10.77],["Speyer",399,10.375,9.252],["Germersheim",384,11.05,8.027],["Leimersheim",373,10.2,7.535],["Karlsruhe oliehaven",367,10.05,8.77],["Maxau brug",362,10.05,7.27],["Lauterbourg",349,9.8,6.553],["Plittersdorf",340.5,9.5,6.145],["Iffezheim",335.5,9.1,7.878]];
+// id, naam, km, streefdiepte, OLR 2022, vak van km, vak tot km, naam bij PEGELONLINE, stationsnummer voorspelling
+const PEG=[["max","Maxau",362.3,210,372,335,384,"MAXAU",23700200],["spe","Speyer",400.6,210,237,384,412,"SPEYER",23700600],["man","Mannheim",424.7,210,155,412,434,"MANNHEIM",23700700],["wor","Worms",443.4,210,68,434,471,"WORMS",23900200],["mai","Mainz",498.3,210,171,471,508,"MAINZ",25100100],["oes","Oestrich",518.1,190,92,508,523,"OESTRICH",25100300],["bin","Bingen",528.4,190,97,523,537,"BINGEN",25300200],["kau","Kaub",546.2,190,77,537,557,"KAUB",25700100],["kob","Koblenz",591.5,210,77,557,603,"KOBLENZ",25900700],["and","Andernach",613.8,210,91,603,634,"ANDERNACH",27100400],["bon","Bonn",654.8,210,142,634,688,"BONN",2710080],["keu","Keulen",688,250,139,688,716,"KÖLN",2730010],["dus","Düsseldorf",744.2,250,91,716,763,"DÜSSELDORF",2750010],["ruh","Ruhrort",780.8,280,227,763,797,"DUISBURG-RUHRORT",2770010],["wes","Wesel",814,280,174,797,833,"WESEL",2770040],["emm","Emmerich",851.9,280,74,833,857,"EMMERICH",2790020],["lob","Lobith",862,280,733,857,865,"LOBITH"],["pan","Pannerdense Kop",867.3,280,700,865,876,"PANNERDENSE KOP"],["nij","Nijmegen",885,280,516,876,899,"NIJMEGEN HAVEN"],["tie","Tiel",913,280,255,899,935,""]].map(a=>({id:a[0],naam:a[1],km:a[2],streef:a[3],olr:a[4],v:a[5],t:a[6],po:a[7],nr:a[8]}));
+const P=Object.fromEntries(PEG.map(p=>[p.id,p]));
+// Waal: [verhouding, vertraging in uren] t.o.v. Emmerich, uit 30 dagen metingen
+const WAAL={lob:[1.08,4],pan:[1.065,6],nij:[1.087,11],tie:[.91,14]};
+// havens met vuistregel: diepgang = pegel + plus
+const HAV=[["Ruhrmonding",780.7,"ruh",40],["Marl (via sluis Friedrichsfeld)",813.2,"wes",80,1],["Krefeld haven",764.1,"ruh",-20,0,"SB-ingang van de brug van Krefeld gebruiken en midden doorvaart aanhouden."],["Dormagen",710,"keu",90],["Keulen Niehl haven",699,"keu",70],["Godorf haven",672,"keu",60],["Wesseling",669,"keu",30,0,"De haveninvaart verzandt regelmatig: instructie van de terminal gaat voor."],["Mainz haven",498.4,"mai",20]].map(a=>({naam:a[0],km:a[1],peg:a[2],plus:a[3],sluis:a[4],tip:a[5]}));
+const PLEK=[...POS.map(p=>({naam:p[0],km:p[1]})),...HAV];
+
+function ip(s,k,t){const T=s.t;if(t<=T[0])return s[k][0];const n=T.length-1;if(t>=T[n])return s[k][n];let i=1;while(T[i]<t)i++;const f=(t-T[i-1])/(T[i]-T[i-1]);return s[k][i-1]+f*(s[k][i]-s[k][i-1])}
+const eind=s=>s.t[s.t.length-1];
+// d={nu, stand:{id:{w,t}}, vs:{id:{t:[],p10:[],p50:[]}}}  ->  stand van pegel op tijd t
+function stand(d,id,t,m){
+  const nu=d.nu,st=d.stand[id],s=d.vs[id];
+  if(t<=nu&&st)return{w:st.w,src:"gemeten"};
+  if(s){const af=st?st.w-ip(s,"p50",st.t):0,a=m==="p10"?Math.min(0,af):af;
+    return{w:ip(s,m,t)+a*Math.exp(-(t-nu)/(24*U)),src:t>eind(s)?"voorbij":"voorspeld"}}
+  if(!st)return null;
+  const don=(b,k,lag)=>{const q=d.vs[b],t2=t-lag*U;return{dw:k*(ip(q,m,t2)-ip(q,"p50",nu-lag*U)),uit:t2>eind(q)}};
+  if(WAAL[id]){if(!d.vs.emm)return{w:st.w,src:"geen"};const x=don("emm",...WAAL[id]);return{w:st.w+x.dw,src:x.uit?"voorbij":"afgeleid"}}
+  const km=P[id].km,me=PEG.filter(p=>d.vs[p.id]),lo=me.filter(p=>p.km<km).pop(),hi=me.find(p=>p.km>km);
+  if(!lo&&!hi)return{w:st.w,src:"geen"};
+  const g=p=>don(p.id,1,(km-p.km)/5);          // golf loopt ca. 5 km/u stroomafwaarts
+  let x;if(lo&&hi){const a=g(lo),b=g(hi),f=(km-lo.km)/(hi.km-lo.km);x={dw:a.dw*(1-f)+b.dw*f,uit:a.uit||b.uit}}else x=g(lo||hi);
+  return{w:st.w+x.dw,src:x.uit?"voorbij":"afgeleid"}}
+// uren na vertrek waarop km bereikt wordt
+function vaaruren(van,km,o){
+  if(km>van)return(km-van)/Math.max(1,o.afv);
+  let u=0;for(let i=1;i<POS.length;i++){const a=Math.min(POS[i-1][1],van),b=Math.max(POS[i][1],km);if(a>b)u+=(a-b)/Math.max(1,POS[i][1+o.prof]+o.corr)}
+  return u}
+function haven(d,h,t,m){const s=stand(d,h.peg,t,m);if(!s)return null;let w=Math.floor(s.w),mx=w+h.plus;const slu=h.sluis?280-Math.max(0,222-w):null;if(slu!=null)mx=Math.min(mx,slu);
+  return{naam:h.naam,haven:h,t,w,nu:d.stand[h.peg]?.w,max:mx,src:s.src,slu}}
+function reis(d,o){
+  const {van,naar,t0,m}=o,op=naar.km>van.km,uit=[],lo=Math.min(van.km,naar.km),hi=Math.max(van.km,naar.km),mis=[];
+  const bij=km=>t0+vaaruren(van.km,km,o)*U;
+  if(van.peg){const h=haven(d,van,t0,m);h?uit.push(h):mis.push(van.naam)}
+  for(const p of op?PEG:[...PEG].reverse()){
+    const a=Math.max(p.v,lo),b=Math.min(p.t,hi);if(a>=b)continue;
+    const t1=bij(op?a:b),t2=bij(op?b:a);let mn=null,src="gemeten",r={gemeten:0,voorspeld:1,afgeleid:2,geen:3,voorbij:4};
+    for(let t=t1;;t=Math.min(t+U,t2)){const s=stand(d,p.id,t,m);if(!s)break;if(!mn||s.w<mn.w)mn=s;if(r[s.src]>r[src])src=s.src;if(t>=t2)break}
+    if(!mn){mis.push(p.naam);continue}
+    const f=o.fehl[p.id]||0,w=Math.floor(mn.w);
+    uit.push({naam:p.naam,peg:p,t:bij(Math.min(b,Math.max(a,p.km))),w,nu:d.stand[p.id]?.w,max:p.streef+w-p.olr-f-o.kiel,fehl:f,src,a,b})}
+  const ta=bij(naar.km);if(naar.peg){const h=haven(d,naar,ta,m);h?uit.push(h):mis.push(naar.naam)}
+  const krap=uit.length?uit.reduce((x,y)=>y.max<x.max?y:x):null;
+  return{uit,krap,max:krap&&!mis.length?krap.max:null,mis,ta,op}}
+/* ===== EINDE KERN ===== */
+</script>
+<script>{
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+let D=null,demo=false,bezig=false;
+const lees=(k,x)=>{try{return JSON.parse(localStorage.getItem(k))??x}catch{return x}},schrijf=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
+const lok=t=>{const d=new Date(t);return new Date(t-d.getTimezoneOffset()*6e4).toISOString().slice(0,16)};
+const tijd=t=>new Date(t).toLocaleString("nl-NL",{weekday:"short",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"});
+const opt=a=>a.map(p=>`<option value="${PLEK.indexOf(p)}">${esc(p.naam)}</option>`).join("");
+const keuzes=`<optgroup label="Havens met vuistregel">${opt([...HAV].sort((a,b)=>b.km-a.km))}</optgroup><optgroup label="Positie op de rivier">${opt(PLEK.slice(0,POS.length))}</optgroup>`;
+$("van").innerHTML=keuzes;$("naar").innerHTML=keuzes;
+$("fehl").innerHTML=PEG.map(p=>`<label>${esc(p.naam)}<input id="f_${p.id}" type="number" inputmode="numeric" min="0" placeholder="0"></label>`).join("");
+const VELD=["van","naar","profiel","corr","afv","kiel","eigen","hag","cul",...PEG.map(p=>"f_"+p.id)];
+$("van").value=PLEK.findIndex(p=>p.naam==="Moerdijk brug");$("naar").value=PLEK.findIndex(p=>p.naam==="Mainz haven");
+const bew=lees("aflaad1",{});for(const k of VELD)if(bew[k]!=null&&bew[k]!=="")$(k).value=bew[k];
+if(bew.m==="p50")$("m50").checked=true;
+const nu=()=>demo?D.nu:Date.now();
+const num=(id,x)=>{const v=parseFloat($(id).value);return Number.isFinite(v)?v:x};
+
+async function haal(url){const c=new AbortController(),k=setTimeout(()=>c.abort(),15e3);try{const r=await fetch(url,{signal:c.signal,cache:"no-store"});if(!r.ok)throw Error(r.status);return await r.json()}finally{clearTimeout(k)}}
+// voorspelling.json wordt elk uur door GitHub bijgewerkt; eerst de verse kopie, anders die naast de pagina
+let vsT=0;
+async function haalVs(){const e=location.hostname.match(/^([\w-]+)\.github\.io$/),repo=location.pathname.split("/")[1];
+  if(e&&repo)try{return await haal(`https://raw.githubusercontent.com/${e[1]}/${repo}/HEAD/voorspelling.json`)}catch{}
+  return haal("voorspelling.json")}
+async function laad(){
+  if(bezig)return;bezig=true;$("ververs").textContent="Laden…";
+  const oud=lees("aflaadD",null);let fout="";
+  try{
+    const st=haal("https://www.pegelonline.wsv.de/webservices/rest-api/v2/stations.json?waters=RHEIN,WAAL&timeseries=W&includeTimeseries=true&includeCurrentMeasurement=true");
+    const vs=haalVs().then(j=>PEG.filter(p=>p.nr).map(p=>{try{const q=j.pegels[p.nr],o={t:q.t.map(Number),p10:q.p10.map(Number),p50:q.p50.map(Number)};if(o.t.length<2||[...o.t,...o.p10,...o.p50].some(x=>!Number.isFinite(x)))return null;vsT=Date.parse(j.opgehaald)||0;return[p.id,o]}catch{return null}})).catch(()=>[]);
+    const lijst=await st,stand={},bijN={};
+    for(const s of lijst){const c=s.timeseries?.[0]?.currentMeasurement;if(c&&Number.isFinite(+c.value))bijN[s.shortname]={w:+c.value,t:Date.parse(c.timestamp)}}
+    for(const p of PEG)if(bijN[p.po]&&Date.now()-bijN[p.po].t<12*U)stand[p.id]=bijN[p.po];
+    const n=bijN["NIJMEGEN HAVEN"],z=bijN.ZALTBOMMEL;if(n&&z&&stand.nij&&Date.now()-z.t<12*U)stand.tie={w:Math.round(255+(n.w-516)*.437+(z.w-104)*.563),t:n.t,schat:1};
+    if(!Object.keys(stand).length)throw Error("geen standen");
+    const vv=await vs;D={nu:Date.now(),vsT,stand,vs:Object.fromEntries(vv.filter(Boolean).filter(x=>x[1].t[x[1].t.length-1]>Date.now()))};
+    demo=false;schrijf("aflaadD",D);
+  }catch(e){if(oud?.stand){D=oud;demo=false;fout="oud"}else fout="geen"}
+  bezig=false;$("ververs").textContent="Vernieuwen";
+  if(D&&!$("vertrek").value)$("vertrek").value=lok(Math.ceil(nu()/U)*U);
+  const n=D?Object.keys(D.vs).length:0,mt=[];
+  if(fout==="geen")mt.push("Geen verbinding met de waterstanden. Probeer het opnieuw.");
+  if(fout==="oud")mt.push("Geen verbinding. Je ziet de standen van "+tijd(D.nu)+".");
+  if(demo)mt.push("Voorbeeld met echte standen en voorspelling van "+tijd(D.nu)+". Niet live, niet gebruiken om te laden.");
+  else if(D&&!n)mt.push("Voorspelling niet beschikbaar: er wordt gerekend met de stand van nu. Houd zelf rekening met val.");
+  else if(D&&n<PEG.filter(p=>p.nr).length)mt.push("Een deel van de voorspellingen ontbreekt en is afgeleid van buurpegels.");
+  if(D&&!demo&&n&&D.vsT&&Date.now()-D.vsT>8*U)mt.push("De voorspelling is voor het laatst opgehaald op "+tijd(D.vsT)+" en kan verouderd zijn.");
+  $("melding").hidden=!mt.length;$("meldtekst").textContent=mt.join(" ");teken()}
+
+function opties(m,extra=0){const fehl={};for(const p of PEG)fehl[p.id]=num("f_"+p.id,0);
+  return{van:PLEK[$("van").value],naar:PLEK[$("naar").value],t0:(Date.parse($("vertrek").value)||nu())+extra*U,m,prof:+$("profiel").value,corr:num("corr",-1),afv:num("afv",18),kiel:num("kiel",10),fehl}}
+const BRON={gemeten:"gemeten",voorspeld:"",afgeleid:"afgeleid van buurpegel",geen:"geen voorspelling, stand van nu",voorbij:"voorbij het einde van de voorspelling"};
+function teken(){
+  const ft=PEG.filter(p=>num("f_"+p.id,0)>0).length;$("ftot").textContent=ft?`(${ft} ingevuld)`:"(geen ingevuld)";
+  const h=num("hag",null),c=num("cul",null);$("lek").textContent=[h!=null?`Vaardiepte beneden Hagestein: ${h+320} cm.`:"",c!=null?`Vaardiepte boven Hagestein: ${c+20} cm.`:""].join(" ");
+  if(!D)return;
+  const m=$("m50").checked?"p50":"p10",o=opties(m),R=reis(D,o);R.o=o;
+  const an=reis(D,opties(m==="p10"?"p50":"p10")),zelf=o.van.km===o.naar.km;
+  if(R.max==null){$("groot").textContent="–";$("ander").textContent="";$("waarom").textContent=zelf?"Kies een andere bestemming dan het vertrekpunt.":R.mis.length?"Geen waterstand van "+R.mis.join(", ")+". Zonder die stand geen advies.":"Op dit traject wordt geen pegel gecontroleerd."}
+  else{$("groot").innerHTML=R.max+"<small> cm</small>";
+    const k=R.krap;$("waarom").textContent=(k.haven?`${k.naam} is maatgevend`:`Vak ${k.naam} is maatgevend`)+`, passage ${tijd(k.t)} bij een stand van ${k.w} cm`+(k.haven&&k.haven.peg?` (pegel ${P[k.haven.peg].naam})`:"")+".";
+    $("ander").textContent=(m==="p10"?"Bij de verwachte stand: ":"Bij de voorzichtige stand: ")+(an.max??"–")+" cm. Met de stand van nu zou het "+Math.min(...R.uit.map(x=>x.max-x.w+Math.floor(x.nu??x.w)))+" cm zijn."+(R.uit.some(x=>x.src==="voorbij")?" Let op: een deel van de reis valt voorbij het einde van de voorspelling.":"")+(R.uit.some(x=>x.src==="geen")?" Let op: zonder voorspelling gerekend.":"")+(o.t0<nu()-U?" De vertrektijd ligt in het verleden.":"")}
+  $("reis").textContent=`${o.van.naam} naar ${o.naar.naam}, ${R.op?"afvaart":"bergvaart"}, aankomst ${tijd(R.ta)} (${Math.round((R.ta-o.t0)/U)} uur varen).`;
+  const e=num("eigen",null);
+  $("rijen").innerHTML=R.uit.map(x=>{const dn=x.nu!=null?x.w-Math.round(x.nu):null,tip=x.haven?.tip,sl=x.slu!=null?`Drempel sluis Friedrichsfeld: ${x.slu} cm. `:"";
+    const kd=x.haven?`pegel ${P[x.haven.peg].naam} ${x.haven.plus<0?"−":"+"} ${Math.abs(x.haven.plus)}`:"";
+    const s=e!=null?(x.haven?(e>x.max?`<span class="fout">${e-x.max} cm te diep</span>`:`${x.max-e} cm over`):(e>x.max?`<span class="fout">UKC ${x.max+o.kiel-e}, te diep</span>`:`UKC ${x.max+o.kiel-e}`)):"";
+    return`<div class="r ${x===R.krap?"krap":""}"><b>${esc(x.naam)}</b><span class="d">${x.max}</span><span class="dim">${esc(tijd(x.t))} · stand ${x.w}${dn!=null?` (nu ${Math.round(x.nu)}, ${dn>0?"+":dn<0?"−":"±"}${Math.abs(dn)})`:""}${x.fehl?`, Fehltiefe ${x.fehl}`:""}${kd?`, ${esc(kd)}`:""}${BRON[x.src]?`, ${BRON[x.src]}`:""}${D.stand[x.peg?.id]?.schat?", stand geschat":""}${sl||tip?`<br>${esc(sl+(tip||""))}`:""}</span><span class="u">${s}</span></div>`}).join("");
+  $("later").innerHTML=[0,6,12,24,48].map(u=>{const q=reis(D,opties(m,u));return`<div>${u?"+"+u+" uur":"Vertrek"}<b>${q.max??"–"}${q.uit.some(x=>x.src==="voorbij")?"*":""}</b></div>`}).join("");
+  profiel(R)}
+function profiel(R){
+  const s=$("prof"),W=s.clientWidth,H=230,v=R.uit.filter(x=>x.a!=null);if(!W||!v.length||R.max==null){s.innerHTML="";return}
+  s.setAttribute("viewBox",`0 0 ${W} ${H}`);
+  const lo=Math.min(...v.map(x=>x.a)),hi=Math.max(...v.map(x=>x.b)),X=km=>R.op?(km-lo)/(hi-lo)*W:(hi-km)/(hi-lo)*W;
+  const top=28,mx=Math.max(R.max*1.75,...v.map(x=>Math.min(x.max+R.o.kiel,R.max*2.1))),Y=c=>top+Math.min(c,mx)/mx*(H-top-26);
+  let d=`M0 ${H}`;for(const x of v){const a=X(R.op?x.a:x.b),b=X(R.op?x.b:x.a),y=Y(x.max+R.o.kiel);d+=`L${a} ${y}L${b} ${y}`}d+=`L${W} ${H}Z`;
+  const yd=Y(R.max),k=R.krap.a!=null?R.krap:null,kx=k?(X(k.a)+X(k.b))/2:0,L=Math.min(320,W*.48),sx=k?Math.max(8,Math.min(W-L-8,kx-L/2)):W*.35;
+  const an=x=>x<70?"start":x>W-70?"end":"middle",cx=x=>x<70?Math.max(6,x-20):x>W-70?Math.min(W-6,x+20):x;
+  s.innerHTML=`<path d="${d}" fill="var(--land)"/><path d="M0 ${top}H${W}" stroke="var(--ink)"/><path d="M${sx} ${top-10}H${sx+L}L${sx+L-14} ${yd}H${sx+14}Z" fill="var(--ink)"/><rect x="${sx+(R.op?8:L-26)}" y="${top-20}" width="18" height="11" fill="var(--ink)"/><path d="M0 ${yd}H${W}" stroke="var(--mark)" stroke-width="2" stroke-dasharray="6 4"/>`+
+  `<text x="${sx+L/2>W/2?6:W-6}" y="${yd-6}" text-anchor="${sx+L/2>W/2?"start":"end"}" style="font-weight:700">${R.max} cm</text>`+(k?`<text x="${cx(kx)}" y="${Math.min(H-28,Y(k.max+R.o.kiel)+20)}" text-anchor="${an(kx)}" style="font-weight:700">${esc(k.naam)}</text>`:"")+
+  `<text x="6" y="${H-7}">${esc(R.o.van.naam)}</text><text x="${W-6}" y="${H-7}" text-anchor="end">${esc(R.o.naar.naam)}</text>`}
+const ro=new ResizeObserver(()=>teken());ro.observe($("prof"));
+$("f").addEventListener("submit",e=>e.preventDefault());
+document.addEventListener("input",e=>{if(e.target.id==="profiel")$("corr").value=$("profiel").value==="2"?-.7:-1;
+  const b={m:$("m50").checked?"p50":"p10"};for(const k of VELD)b[k]=$(k).value;schrijf("aflaad1",b);teken()});
+$("ververs").addEventListener("click",laad);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&D&&!demo&&Date.now()-D.nu>6e5)laad()});
+laad()}
+</script></body></html>

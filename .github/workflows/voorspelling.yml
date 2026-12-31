@@ -1,0 +1,24 @@
+name: Voorspelling ophalen
+on:
+  schedule:
+    - cron: "17 * * * *"
+  workflow_dispatch:
+  push:
+    paths: [haal-voorspelling.mjs, .github/workflows/voorspelling.yml]
+permissions:
+  contents: write
+concurrency: voorspelling
+jobs:
+  ophalen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: node haal-voorspelling.mjs
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add voorspelling.json
+          git commit -m "Voorspelling bijgewerkt"
+          git pull --rebase
+          git push
