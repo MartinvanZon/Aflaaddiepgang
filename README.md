@@ -8,13 +8,23 @@ Rekenpagina voor de maximale aflaaddiepgang, op basis van waterstand en voorspel
 
 ## Handleiding
 - Kies van, naar en vertrektijd. **Voorzichtig** rekent met de ondergrens van de voorspelling, **Verwacht** met het midden.
-- Vul Fehltiefen zelf in (ELWIS, vaarwegberichten). Ze blijven alleen op je eigen toestel staan.
+- Fehltiefen: de centrale waarde geldt voor iedereen. Vul je zelf iets in, dan geldt de hoogste van de twee, alleen op je eigen toestel.
 - Klopt je positie onderweg niet, pas dan de snelheidscorrectie aan of kies als vertrekpunt waar je nu bent.
 
-## Zelf aanpassen (in `index.html`)
-- `PEG`: streefdiepte, OLR en riviervak per pegel
-- `HAV`: vuistregels per haven
-- `POS`: posities en snelheden
+## Als app op je telefoon
+- iPhone: open de link, tik op Deel en kies **Zet op beginscherm**.
+- Android: open het menu van Chrome en kies **App installeren** of **Toevoegen aan startscherm**.
+
+## Vuistregels wijzigen
+Alle regels staan in `regels.json` en gelden voor iedereen die de pagina opent.
+1. Open `regels.json` op GitHub en klik op het potlood.
+2. Pas de waarde aan: `streefdiepte`, `olr` of `fehltiefe` (tijdelijke ondiepte) per pegel, of `plus` per haven.
+3. Verhoog `versie` en zet de `datum` op vandaag. Zijn de regels goedgekeurd, zet `status` dan op `vastgesteld`.
+4. Klik op **Commit changes**. Na een paar minuten heeft iedereen de nieuwe regels.
+
+Klopt het bestand niet, dan geeft de pagina geen advies en meldt hij wat er fout is. Onder **History** staat elke wijziging, met wie en wanneer.
+
+Snelheden en posities staan bij `POS` in `index.html`.
 
 ## Werkt de voorspelling niet?
 Open het tabblad **Actions**, kies **Voorspelling ophalen** en klik **Run workflow**. Een rood kruis toont waar het misgaat.

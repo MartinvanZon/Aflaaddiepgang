@@ -1,0 +1,38 @@
+{
+  "versie": "0.1",
+  "datum": "2026-12-31",
+  "status": "concept",
+  "kielspeling": 10,
+  "pegels": [
+    {"id": "max", "naam": "Maxau", "km": 362.3, "streefdiepte": 210, "olr": 372, "fehltiefe": 0, "van_km": 335, "tot_km": 384, "pegelonline": "MAXAU", "voorspelling": 23700200},
+    {"id": "spe", "naam": "Speyer", "km": 400.6, "streefdiepte": 210, "olr": 237, "fehltiefe": 0, "van_km": 384, "tot_km": 412, "pegelonline": "SPEYER", "voorspelling": 23700600},
+    {"id": "man", "naam": "Mannheim", "km": 424.7, "streefdiepte": 210, "olr": 155, "fehltiefe": 0, "van_km": 412, "tot_km": 434, "pegelonline": "MANNHEIM", "voorspelling": 23700700},
+    {"id": "wor", "naam": "Worms", "km": 443.4, "streefdiepte": 210, "olr": 68, "fehltiefe": 0, "van_km": 434, "tot_km": 471, "pegelonline": "WORMS", "voorspelling": 23900200},
+    {"id": "mai", "naam": "Mainz", "km": 498.3, "streefdiepte": 210, "olr": 171, "fehltiefe": 0, "van_km": 471, "tot_km": 508, "pegelonline": "MAINZ", "voorspelling": 25100100},
+    {"id": "oes", "naam": "Oestrich", "km": 518.1, "streefdiepte": 190, "olr": 92, "fehltiefe": 0, "van_km": 508, "tot_km": 523, "pegelonline": "OESTRICH", "voorspelling": 25100300},
+    {"id": "bin", "naam": "Bingen", "km": 528.4, "streefdiepte": 190, "olr": 97, "fehltiefe": 0, "van_km": 523, "tot_km": 537, "pegelonline": "BINGEN", "voorspelling": 25300200},
+    {"id": "kau", "naam": "Kaub", "km": 546.2, "streefdiepte": 190, "olr": 77, "fehltiefe": 0, "van_km": 537, "tot_km": 557, "pegelonline": "KAUB", "voorspelling": 25700100},
+    {"id": "kob", "naam": "Koblenz", "km": 591.5, "streefdiepte": 210, "olr": 77, "fehltiefe": 0, "van_km": 557, "tot_km": 603, "pegelonline": "KOBLENZ", "voorspelling": 25900700},
+    {"id": "and", "naam": "Andernach", "km": 613.8, "streefdiepte": 210, "olr": 91, "fehltiefe": 0, "van_km": 603, "tot_km": 634, "pegelonline": "ANDERNACH", "voorspelling": 27100400},
+    {"id": "bon", "naam": "Bonn", "km": 654.8, "streefdiepte": 210, "olr": 142, "fehltiefe": 0, "van_km": 634, "tot_km": 688, "pegelonline": "BONN", "voorspelling": 2710080},
+    {"id": "keu", "naam": "Keulen", "km": 688, "streefdiepte": 250, "olr": 139, "fehltiefe": 0, "van_km": 688, "tot_km": 716, "pegelonline": "KÖLN", "voorspelling": 2730010},
+    {"id": "dus", "naam": "Düsseldorf", "km": 744.2, "streefdiepte": 250, "olr": 91, "fehltiefe": 0, "van_km": 716, "tot_km": 763, "pegelonline": "DÜSSELDORF", "voorspelling": 2750010},
+    {"id": "ruh", "naam": "Ruhrort", "km": 780.8, "streefdiepte": 280, "olr": 227, "fehltiefe": 0, "van_km": 763, "tot_km": 797, "pegelonline": "DUISBURG-RUHRORT", "voorspelling": 2770010},
+    {"id": "wes", "naam": "Wesel", "km": 814, "streefdiepte": 280, "olr": 174, "fehltiefe": 0, "van_km": 797, "tot_km": 833, "pegelonline": "WESEL", "voorspelling": 2770040},
+    {"id": "emm", "naam": "Emmerich", "km": 851.9, "streefdiepte": 280, "olr": 74, "fehltiefe": 0, "van_km": 833, "tot_km": 857, "pegelonline": "EMMERICH", "voorspelling": 2790020},
+    {"id": "lob", "naam": "Lobith", "km": 862, "streefdiepte": 280, "olr": 733, "fehltiefe": 0, "van_km": 857, "tot_km": 865, "pegelonline": "LOBITH", "voorspelling": null},
+    {"id": "pan", "naam": "Pannerdense Kop", "km": 867.3, "streefdiepte": 280, "olr": 700, "fehltiefe": 0, "van_km": 865, "tot_km": 876, "pegelonline": "PANNERDENSE KOP", "voorspelling": null},
+    {"id": "nij", "naam": "Nijmegen", "km": 885, "streefdiepte": 280, "olr": 516, "fehltiefe": 0, "van_km": 876, "tot_km": 899, "pegelonline": "NIJMEGEN HAVEN", "voorspelling": null},
+    {"id": "tie", "naam": "Tiel", "km": 913, "streefdiepte": 280, "olr": 255, "fehltiefe": 0, "van_km": 899, "tot_km": 935, "pegelonline": "", "voorspelling": null}
+  ],
+  "havens": [
+    {"naam": "Ruhrmonding", "km": 780.7, "pegel": "ruh", "plus": 40, "sluis_friedrichsfeld": false, "opmerking": ""},
+    {"naam": "Marl (via sluis Friedrichsfeld)", "km": 813.2, "pegel": "wes", "plus": 80, "sluis_friedrichsfeld": true, "opmerking": ""},
+    {"naam": "Krefeld haven", "km": 764.1, "pegel": "ruh", "plus": -20, "sluis_friedrichsfeld": false, "opmerking": "SB-ingang van de brug van Krefeld gebruiken en midden doorvaart aanhouden."},
+    {"naam": "Dormagen", "km": 710, "pegel": "keu", "plus": 90, "sluis_friedrichsfeld": false, "opmerking": ""},
+    {"naam": "Keulen Niehl haven", "km": 699, "pegel": "keu", "plus": 70, "sluis_friedrichsfeld": false, "opmerking": ""},
+    {"naam": "Godorf haven", "km": 672, "pegel": "keu", "plus": 60, "sluis_friedrichsfeld": false, "opmerking": ""},
+    {"naam": "Wesseling", "km": 669, "pegel": "keu", "plus": 30, "sluis_friedrichsfeld": false, "opmerking": "De haveninvaart verzandt regelmatig: instructie van de terminal gaat voor."},
+    {"naam": "Mainz haven", "km": 498.4, "pegel": "mai", "plus": 20, "sluis_friedrichsfeld": false, "opmerking": ""}
+  ]
+}

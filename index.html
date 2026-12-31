@@ -2,6 +2,8 @@
 <html lang="nl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Aflaaddiepgang Rijn en Waal</title>
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icoon-180.png"><link rel="icon" href="icoon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Afladen"><meta name="theme-color" content="#8fd3ec">
 <meta name="claude:search" content="Rekenpagina voor de binnenvaart: maximale aflaaddiepgang op Rijn en Waal. Je kiest vertrekpunt, bestemming en vertrektijd; de pagina berekent wanneer het schip welke pegel passeert en welke waterstand daar dan wordt verwacht. Toont een bodemprofiel van de reis, de maatgevende pegel en een tabel per pegel.">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#0c1a22);--ink:light-dark(#0f2430,#e6f1f5);--dim:light-dark(#4a5f6b,#9db4bf);--water:light-dark(#8fd3ec,#12506a);--land:light-dark(#f4d585,#6b5521);--mark:light-dark(#a80f72,#ff7cc6);--line:light-dark(#c9d6dc,#29414d);--field:light-dark(#fff,#132731);--warn:light-dark(#fbe0ef,#43162f)}
@@ -45,19 +47,26 @@ form{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding-bottom:14px}@me
 .r .dim{font-variant-numeric:tabular-nums}.r .u{text-align:right;font-size:14px}.r.krap{background:var(--warn);margin:0 -16px;padding:10px 16px}.fout{color:var(--mark);font-weight:700}
 .later{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;text-align:center;margin-top:10px}.later div{background:var(--land);padding:8px 2px;font-size:13px}.later b{display:block;font-size:20px;font-variant-numeric:tabular-nums}
 .g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:10px 0}@media(min-width:680px){.g{grid-template-columns:repeat(4,minmax(0,1fr))}}
+table{width:100%;border-collapse:collapse;margin:10px 0;font-size:15px;font-variant-numeric:tabular-nums}th,td{padding:7px 4px;border-bottom:1px solid var(--line);text-align:right}th{font-size:13px;color:var(--dim)}th:first-child,td:first-child{text-align:left}#inst{margin-bottom:8px}
 details{border-bottom:1px solid var(--line)}summary{padding:14px 0;font-weight:700;cursor:pointer;font-size:17px}details>div{padding-bottom:16px}li{margin:4px 0}ul{padding-left:20px}
 footer{padding:20px 0 40px}
 </style>
 <main class="w">
+<p class="dim" id="versie" style="margin-top:12px"></p>
 <h2>Later vertrekken</h2><p class="dim">Maximale aflaaddiepgang in cm als je later wegvaart. Met * valt een deel van de reis voorbij het einde van de voorspelling.</p><div class="later" id="later"></div>
 <h2>Per pegel</h2><p class="dim" id="reis"></p>
 <label style="max-width:260px">Eigen diepgang controleren (cm)<input id="eigen" type="number" inputmode="numeric" min="50" max="500" placeholder="bijv. 225"></label>
 <div id="rijen"></div>
-<h2>Instellingen</h2>
+<h2>Vuistregels en instellingen</h2>
+<details><summary>Vuistregels per pegel en haven</summary><div><p class="dim">Diepgang = pegelstand plus of min de vuistregel. Vuistregel = streefdiepte − OLR − Fehltiefe − kielspeling, in cm. De regels zijn voor iedereen gelijk en alleen centraal te wijzigen.</p>
+<table><thead><tr><th>Pegel</th><th>Streef</th><th>OLR</th><th>Fehlt.</th><th>Regel</th></tr></thead><tbody id="tpeg"></tbody></table>
+<table><thead><tr><th>Haven</th><th>Pegel</th><th>Regel</th></tr></thead><tbody id="thav"></tbody></table>
+<p class="dim">Marl: bij een pegel Wesel onder 222 cm geldt ook de drempel van sluis Friedrichsfeld (280 cm min het verschil).</p></div></details>
+<details id="app"><summary>Als app op je telefoon</summary><div><button id="inst" type="button" hidden>App installeren</button><ul><li>iPhone: tik op Deel en kies Zet op beginscherm.</li><li>Android: open het menu van Chrome en kies App installeren of Toevoegen aan startscherm.</li></ul><p class="dim">Zonder internet opent de app met de laatst opgehaalde standen en zegt dat erbij.</p></div></details>
 <details><summary>Vaarsnelheid en kielspeling</summary><div>
-<div class="g"><label>Snelheidsprofiel<select id="profiel"><option value="1">Alleen, geladen</option><option value="2">Met 1 grote bak</option></select></label><label>Correctie (km/u)<input id="corr" type="number" step="0.1" value="-1"></label><label>Afvaart, gemiddeld (km/u)<input id="afv" type="number" step="0.5" min="3" value="18"></label><label>Kielspeling (cm)<input id="kiel" type="number" min="0" value="10"></label></div>
+<div class="g"><label>Snelheidsprofiel<select id="profiel"><option value="1">Alleen, geladen</option><option value="2">Met 1 grote bak</option></select></label><label>Correctie (km/u)<input id="corr" type="number" step="0.1" value="-1"></label><label>Afvaart, gemiddeld (km/u)<input id="afv" type="number" step="0.5" min="3" value="18"></label><label>Kielspeling, minimaal de vaste (cm)<input id="kiel" type="number" min="0" value="10"></label></div>
 <p class="dim">Bergvaart komt uit gemeten snelheden, met correctie −1. Voor afvaart zijn daar geen metingen van: 18 km/u is een aanname, pas die zelf aan.</p></div></details>
-<details><summary>Fehltiefen <span id="ftot"></span></summary><div><p class="dim">In cm, tijdelijke ondiepten volgens ELWIS of de vaarwegberichten. Worden alleen op dit toestel bewaard. Controleer ze voor elke reis.</p><div class="g" id="fehl"></div></div></details>
+<details><summary>Fehltiefen <span id="ftot"></span></summary><div><p class="dim">In cm, tijdelijke ondiepten volgens ELWIS of de vaarwegberichten. De vaste waarde geldt voor iedereen en staat grijs in het vakje. Vul je zelf iets in, dan geldt de hoogste van de twee, alleen op dit toestel. Controleer ze voor elke reis.</p><div class="g" id="fehl"></div></div></details>
 <details><summary>Lek (zelf invullen)</summary><div><div class="g"><label>Hagestein beneden (cm NAP)<input id="hag" type="number" inputmode="numeric"></label><label>Culemborg brug (cm)<input id="cul" type="number" inputmode="numeric"></label></div><p id="lek"></p><p class="dim">Beneden Hagestein: stand + 320 cm. Respecteer de droogte bij Klaphek (rechteroever beneden Vianen), vaar het diepere water en houd rekening met eb en vloed. Boven Hagestein: Culemborg + 20 cm.</p></div></details>
 <details><summary>Zo wordt er gerekend</summary><div><ul>
 <li>Diepgang = streefdiepte + pegelstand − OLR 2022 − Fehltiefe − kielspeling. </li>
@@ -75,14 +84,19 @@ footer{padding:20px 0 40px}
 const U=36e5;
 // [naam, km, km/u alleen geladen, km/u met 1 grote bak]; snelheid geldt voor het stuk vanaf de vorige positie
 const POS=[["Volkerak monding",998.4],["Moerdijk brug",983.4,17.65,18.085],["Gorinchem brug",957,16.2,14.631],["Zaltbommel brug",933.5,14.6,13.067],["Tiel",913,12.983,11.7],["Druten",902,13.689,11.585],["Weurt (Nijmegen)",887,12.39,11.859],["Millingen",867,12.933,11.99],["Emmerich brug",853.3,11.938,11.643],["Rees brug",838.6,12.4,10.723],["Xanten",823,11.85,10.735],["Wesel brug",813.9,11.413,9.882],["Baerl spoorbrug",785.02,10.961,9.779],["Homberg brug",780.7,11.239,9.207],["Krefeld brug",764,10.591,9.135],["Düsseldorf",746.7,10.328,10.201],["Flehe brug",732.5,10.303,10.265],["Reisholz",723.5,10.755,9.548],["Worringen",709.5,10.631,9.456],["Keulen Niehl",699,11,9.821],["Keulen Bastei",689,10.84,9.928],["Godorf",672,10.505,9.233],["Bonn",654,10.633,9.715],["Mehlem",643,10.967,10.462],["Remagen",634,11.493,10.084],["Andernach",614,10.953,9.997],["Koblenz",592.15,10.3,10.312],["Bad Salzig",566,11.467,9.425],["St. Goar",556,11.7,9.767],["Kaub",546,10.393,9.169],["Bingen",530,10.393,7.754],["Mainz-Kastel brug",498.47,12.517,10.703],["Gernsheim",461.5,12.033,11.65],["Worms",445.45,11.6,9.841],["Frankenthal",432.6,11.9,10.626],["Mannheim",424.76,12.6,10.77],["Speyer",399,10.375,9.252],["Germersheim",384,11.05,8.027],["Leimersheim",373,10.2,7.535],["Karlsruhe oliehaven",367,10.05,8.77],["Maxau brug",362,10.05,7.27],["Lauterbourg",349,9.8,6.553],["Plittersdorf",340.5,9.5,6.145],["Iffezheim",335.5,9.1,7.878]];
-// id, naam, km, streefdiepte, OLR 2022, vak van km, vak tot km, naam bij PEGELONLINE, stationsnummer voorspelling
-const PEG=[["max","Maxau",362.3,210,372,335,384,"MAXAU",23700200],["spe","Speyer",400.6,210,237,384,412,"SPEYER",23700600],["man","Mannheim",424.7,210,155,412,434,"MANNHEIM",23700700],["wor","Worms",443.4,210,68,434,471,"WORMS",23900200],["mai","Mainz",498.3,210,171,471,508,"MAINZ",25100100],["oes","Oestrich",518.1,190,92,508,523,"OESTRICH",25100300],["bin","Bingen",528.4,190,97,523,537,"BINGEN",25300200],["kau","Kaub",546.2,190,77,537,557,"KAUB",25700100],["kob","Koblenz",591.5,210,77,557,603,"KOBLENZ",25900700],["and","Andernach",613.8,210,91,603,634,"ANDERNACH",27100400],["bon","Bonn",654.8,210,142,634,688,"BONN",2710080],["keu","Keulen",688,250,139,688,716,"KÖLN",2730010],["dus","Düsseldorf",744.2,250,91,716,763,"DÜSSELDORF",2750010],["ruh","Ruhrort",780.8,280,227,763,797,"DUISBURG-RUHRORT",2770010],["wes","Wesel",814,280,174,797,833,"WESEL",2770040],["emm","Emmerich",851.9,280,74,833,857,"EMMERICH",2790020],["lob","Lobith",862,280,733,857,865,"LOBITH"],["pan","Pannerdense Kop",867.3,280,700,865,876,"PANNERDENSE KOP"],["nij","Nijmegen",885,280,516,876,899,"NIJMEGEN HAVEN"],["tie","Tiel",913,280,255,899,935,""]].map(a=>({id:a[0],naam:a[1],km:a[2],streef:a[3],olr:a[4],v:a[5],t:a[6],po:a[7],nr:a[8]}));
-const P=Object.fromEntries(PEG.map(p=>[p.id,p]));
+// vuistregels staan in regels.json
+let PEG=[],P={},HAV=[],PLEK=[],REGELS=null;
+function zetRegels(r){
+  const g=(x,a,b)=>typeof x==="number"&&x>=a&&x<=b;
+  if(!r||!g(r.kielspeling,0,100)||!Array.isArray(r.pegels)||r.pegels.length!==20||!Array.isArray(r.havens))throw Error("regels.json is onvolledig");
+  for(const p of r.pegels)if(!p.id||!p.naam||!g(p.km,300,1000)||!g(p.streefdiepte,100,500)||!g(p.olr,0,900)||!g(p.fehltiefe,0,200)||!g(p.van_km,300,1000)||!g(p.tot_km,300,1000)||p.van_km>=p.tot_km)throw Error("regels.json: fout bij pegel "+(p.naam||p.id));
+  PEG=r.pegels.map(p=>({id:p.id,naam:p.naam,km:p.km,streef:p.streefdiepte,olr:p.olr,fehl:p.fehltiefe,v:p.van_km,t:p.tot_km,po:p.pegelonline,nr:p.voorspelling}));
+  P=Object.fromEntries(PEG.map(p=>[p.id,p]));
+  for(const h of r.havens)if(!h.naam||!P[h.pegel]||!g(h.km,300,1000)||!g(h.plus,-300,300))throw Error("regels.json: fout bij haven "+h.naam);
+  HAV=r.havens.map(h=>({naam:h.naam,km:h.km,peg:h.pegel,plus:h.plus,sluis:h.sluis_friedrichsfeld,tip:h.opmerking}));
+  PLEK=[...POS.map(p=>({naam:p[0],km:p[1]})),...HAV];REGELS=r}
 // Waal: [verhouding, vertraging in uren] t.o.v. Emmerich, uit 30 dagen metingen
 const WAAL={lob:[1.08,4],pan:[1.065,6],nij:[1.087,11],tie:[.91,14]};
-// havens met vuistregel: diepgang = pegel + plus
-const HAV=[["Ruhrmonding",780.7,"ruh",40],["Marl (via sluis Friedrichsfeld)",813.2,"wes",80,1],["Krefeld haven",764.1,"ruh",-20,0,"SB-ingang van de brug van Krefeld gebruiken en midden doorvaart aanhouden."],["Dormagen",710,"keu",90],["Keulen Niehl haven",699,"keu",70],["Godorf haven",672,"keu",60],["Wesseling",669,"keu",30,0,"De haveninvaart verzandt regelmatig: instructie van de terminal gaat voor."],["Mainz haven",498.4,"mai",20]].map(a=>({naam:a[0],km:a[1],peg:a[2],plus:a[3],sluis:a[4],tip:a[5]}));
-const PLEK=[...POS.map(p=>({naam:p[0],km:p[1]})),...HAV];
 
 function ip(s,k,t){const T=s.t;if(t<=T[0])return s[k][0];const n=T.length-1;if(t>=T[n])return s[k][n];let i=1;while(T[i]<t)i++;const f=(t-T[i-1])/(T[i]-T[i-1]);return s[k][i-1]+f*(s[k][i]-s[k][i-1])}
 const eind=s=>s.t[s.t.length-1];
@@ -123,16 +137,22 @@ function reis(d,o){
   return{uit,krap,max:krap&&!mis.length?krap.max:null,mis,ta,op}}
 /* ===== EINDE KERN ===== */
 </script>
-<script>{
+<script>(async()=>{
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
 let D=null,demo=false,bezig=false;
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+try{const q=await fetch("regels.json",{cache:"no-cache"});if(!q.ok)throw Error("regels.json niet gevonden");zetRegels(await q.json())}
+catch(e){$("melding").hidden=false;$("meldtekst").textContent="De vuistregels kunnen niet worden geladen, dus er is geen advies. "+e.message;$("ververs").onclick=()=>location.reload();return}
+const vr=x=>(x<0?"−":"+")+Math.abs(x);
+$("kiel").min=REGELS.kielspeling;$("kiel").value=REGELS.kielspeling;
+$("versie").textContent=`Vuistregels versie ${REGELS.versie} van ${REGELS.datum.split("-").reverse().join("-")}`+(REGELS.status==="vastgesteld"?".":", concept: nog niet vastgesteld.");
 const lees=(k,x)=>{try{return JSON.parse(localStorage.getItem(k))??x}catch{return x}},schrijf=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
 const lok=t=>{const d=new Date(t);return new Date(t-d.getTimezoneOffset()*6e4).toISOString().slice(0,16)};
 const tijd=t=>new Date(t).toLocaleString("nl-NL",{weekday:"short",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"});
 const opt=a=>a.map(p=>`<option value="${PLEK.indexOf(p)}">${esc(p.naam)}</option>`).join("");
 const keuzes=`<optgroup label="Havens met vuistregel">${opt([...HAV].sort((a,b)=>b.km-a.km))}</optgroup><optgroup label="Positie op de rivier">${opt(PLEK.slice(0,POS.length))}</optgroup>`;
 $("van").innerHTML=keuzes;$("naar").innerHTML=keuzes;
-$("fehl").innerHTML=PEG.map(p=>`<label>${esc(p.naam)}<input id="f_${p.id}" type="number" inputmode="numeric" min="0" placeholder="0"></label>`).join("");
+$("fehl").innerHTML=PEG.map(p=>`<label>${esc(p.naam)}<input id="f_${p.id}" type="number" inputmode="numeric" min="0" placeholder="${p.fehl}"></label>`).join("");
 const VELD=["van","naar","profiel","corr","afv","kiel","eigen","hag","cul",...PEG.map(p=>"f_"+p.id)];
 $("van").value=PLEK.findIndex(p=>p.naam==="Moerdijk brug");$("naar").value=PLEK.findIndex(p=>p.naam==="Mainz haven");
 const bew=lees("aflaad1",{});for(const k of VELD)if(bew[k]!=null&&bew[k]!=="")$(k).value=bew[k];
@@ -171,12 +191,16 @@ async function laad(){
   if(D&&!demo&&n&&D.vsT&&Date.now()-D.vsT>8*U)mt.push("De voorspelling is voor het laatst opgehaald op "+tijd(D.vsT)+" en kan verouderd zijn.");
   $("melding").hidden=!mt.length;$("meldtekst").textContent=mt.join(" ");teken()}
 
-function opties(m,extra=0){const fehl={};for(const p of PEG)fehl[p.id]=num("f_"+p.id,0);
-  return{van:PLEK[$("van").value],naar:PLEK[$("naar").value],t0:(Date.parse($("vertrek").value)||nu())+extra*U,m,prof:+$("profiel").value,corr:num("corr",-1),afv:num("afv",18),kiel:num("kiel",10),fehl}}
+const fv=p=>Math.max(p.fehl,num("f_"+p.id,0));
+function opties(m,extra=0){const fehl={};for(const p of PEG)fehl[p.id]=fv(p);
+  return{van:PLEK[$("van").value],naar:PLEK[$("naar").value],t0:(Date.parse($("vertrek").value)||nu())+extra*U,m,prof:+$("profiel").value,corr:num("corr",-1),afv:num("afv",18),kiel:Math.max(REGELS.kielspeling,num("kiel",REGELS.kielspeling)),fehl}}
 const BRON={gemeten:"gemeten",voorspeld:"",afgeleid:"afgeleid van buurpegel",geen:"geen voorspelling, stand van nu",voorbij:"voorbij het einde van de voorspelling"};
 function teken(){
-  const ft=PEG.filter(p=>num("f_"+p.id,0)>0).length;$("ftot").textContent=ft?`(${ft} ingevuld)`:"(geen ingevuld)";
+  const ft=PEG.filter(p=>fv(p)>0).length;$("ftot").textContent=ft?`(${ft} actief)`:"(geen actief)";
   const h=num("hag",null),c=num("cul",null);$("lek").textContent=[h!=null?`Vaardiepte beneden Hagestein: ${h+320} cm.`:"",c!=null?`Vaardiepte boven Hagestein: ${c+20} cm.`:""].join(" ");
+  const ki=Math.max(REGELS.kielspeling,num("kiel",REGELS.kielspeling));
+  $("tpeg").innerHTML=[...PEG].reverse().map(p=>`<tr><td>${esc(p.naam)}</td><td>${p.streef}</td><td>${p.olr}</td><td>${fv(p)}</td><td><b>${vr(p.streef-p.olr-ki-fv(p))}</b></td></tr>`).join("");
+  $("thav").innerHTML=HAV.map(h=>`<tr><td>${esc(h.naam)}</td><td>${esc(P[h.peg].naam)}</td><td><b>${vr(h.plus)}</b></td></tr>`).join("");
   if(!D)return;
   const m=$("m50").checked?"p50":"p10",o=opties(m),R=reis(D,o);R.o=o;
   const an=reis(D,opties(m==="p10"?"p50":"p10")),zelf=o.van.km===o.naar.km;
@@ -189,7 +213,7 @@ function teken(){
   $("rijen").innerHTML=R.uit.map(x=>{const dn=x.nu!=null?x.w-Math.round(x.nu):null,tip=x.haven?.tip,sl=x.slu!=null?`Drempel sluis Friedrichsfeld: ${x.slu} cm. `:"";
     const kd=x.haven?`pegel ${P[x.haven.peg].naam} ${x.haven.plus<0?"−":"+"} ${Math.abs(x.haven.plus)}`:"";
     const s=e!=null?(x.haven?(e>x.max?`<span class="fout">${e-x.max} cm te diep</span>`:`${x.max-e} cm over`):(e>x.max?`<span class="fout">UKC ${x.max+o.kiel-e}, te diep</span>`:`UKC ${x.max+o.kiel-e}`)):"";
-    return`<div class="r ${x===R.krap?"krap":""}"><b>${esc(x.naam)}</b><span class="d">${x.max}</span><span class="dim">${esc(tijd(x.t))} · stand ${x.w}${dn!=null?` (nu ${Math.round(x.nu)}, ${dn>0?"+":dn<0?"−":"±"}${Math.abs(dn)})`:""}${x.fehl?`, Fehltiefe ${x.fehl}`:""}${kd?`, ${esc(kd)}`:""}${BRON[x.src]?`, ${BRON[x.src]}`:""}${D.stand[x.peg?.id]?.schat?", stand geschat":""}${sl||tip?`<br>${esc(sl+(tip||""))}`:""}</span><span class="u">${s}</span></div>`}).join("");
+    return`<div class="r ${x===R.krap?"krap":""}"><b>${esc(x.naam)}</b><span class="d">${x.max}</span><span class="dim">${esc(tijd(x.t))} · stand ${x.w}${dn!=null?` (nu ${Math.round(x.nu)}, ${dn>0?"+":dn<0?"−":"±"}${Math.abs(dn)})`:""}${x.peg?`, vuistregel ${vr(x.max-x.w)}`:""}${x.fehl?`, Fehltiefe ${x.fehl}`:""}${kd?`, ${esc(kd)}`:""}${BRON[x.src]?`, ${BRON[x.src]}`:""}${D.stand[x.peg?.id]?.schat?", stand geschat":""}${sl||tip?`<br>${esc(sl+(tip||""))}`:""}</span><span class="u">${s}</span></div>`}).join("");
   $("later").innerHTML=[0,6,12,24,48].map(u=>{const q=reis(D,opties(m,u));return`<div>${u?"+"+u+" uur":"Vertrek"}<b>${q.max??"–"}${q.uit.some(x=>x.src==="voorbij")?"*":""}</b></div>`}).join("");
   profiel(R)}
 function profiel(R){
@@ -208,6 +232,8 @@ $("f").addEventListener("submit",e=>e.preventDefault());
 document.addEventListener("input",e=>{if(e.target.id==="profiel")$("corr").value=$("profiel").value==="2"?-.7:-1;
   const b={m:$("m50").checked?"p50":"p10"};for(const k of VELD)b[k]=$(k).value;schrijf("aflaad1",b);teken()});
 $("ververs").addEventListener("click",laad);
+if(matchMedia("(display-mode:standalone)").matches||navigator.standalone)$("app").hidden=true;
+addEventListener("beforeinstallprompt",e=>{e.preventDefault();$("inst").hidden=false;$("inst").onclick=()=>{e.prompt();$("inst").hidden=true}});
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&D&&!demo&&Date.now()-D.nu>6e5)laad()});
-laad()}
+laad()})();
 </script></body></html>
